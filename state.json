@@ -1,8 +1,5 @@
 {
   "in_stock": {},
-  "failures": {
-    "https://www.mediaworld.it/it/category/ps5-console-300101.html": 1,
-    "https://www.mediaworld.it/it/category/ps5-console-300101.html?page=2": 1
-  },
+  "failures": {},
   "heartbeat": "2026-12-08T22:52:46+00:00"
 }
