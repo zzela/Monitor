@@ -1,0 +1,66 @@
+{
+  "listini": {
+    "pro": 899.99,
+    "standard": 649.99,
+    "digital": 599.99
+  },
+  "tolleranza_euro": 1.0,
+  "bundle": {
+    "includi": true,
+    "extra_massimo_euro": 100
+  },
+  "includi_marketplace": false,
+  "fonti": [
+    {
+      "tipo": "playstation",
+      "nome": "PlayStation Store",
+      "url": "https://www.playstation.com/it-it/ps5/1-tb-disc/",
+      "modello": "standard"
+    },
+    {
+      "tipo": "playstation",
+      "nome": "PlayStation Store",
+      "url": "https://www.playstation.com/it-it/ps5/1-tb-disc/product/two-dualsense-wireless-controllers-bundle/",
+      "modello": "standard"
+    },
+    {
+      "tipo": "playstation",
+      "nome": "PlayStation Store",
+      "url": "https://www.playstation.com/it-it/ps5/1-tb-disc/product/ea-sports-fc-26-bundle/",
+      "modello": "standard"
+    },
+    {
+      "tipo": "playstation",
+      "nome": "PlayStation Store",
+      "url": "https://www.playstation.com/it-it/ps5/1-tb-disc/product/fortnite-flowering-chaos-bundle/",
+      "modello": "standard"
+    },
+    {
+      "tipo": "playstation",
+      "nome": "PlayStation Store",
+      "url": "https://www.playstation.com/it-it/ps5/ps5-pro/buy-now/",
+      "modello": "pro"
+    },
+    {
+      "tipo": "unieuro",
+      "nome": "Unieuro",
+      "url": "https://www.unieuro.it/online/products?q=playstation%205%20console"
+    },
+    {
+      "tipo": "mediaworld",
+      "nome": "MediaWorld",
+      "url": "https://www.mediaworld.it/it/category/ps5-console-300101.html"
+    },
+    {
+      "tipo": "mediaworld",
+      "nome": "MediaWorld",
+      "url": "https://www.mediaworld.it/it/category/ps5-console-300101.html?page=2"
+    },
+    {
+      "tipo": "euronics",
+      "nome": "Euronics",
+      "url": "https://www.euronics.it/gaming/playstation-5/console-ps5/"
+    }
+  ],
+  "_nota_fonti": "Per aggiungere una pagina prodotto di un altro negozio usa {\"tipo\": \"pagina_prodotto\", \"nome\": \"Negozio\", \"url\": \"...\", \"modello\": \"standard|digital|pro\"}. Funziona con i siti che espongono i dati schema.org (JSON-LD). Per il negozio Sony usa \"tipo\": \"playstation\" con l'URL della pagina prodotto su playstation.com/it-it."
+}
