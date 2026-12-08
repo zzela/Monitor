@@ -18,6 +18,7 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
@@ -373,20 +374,60 @@ def evaluate(offer: Offer, cfg: dict) -> dict | None:
 MODEL_NAMES = {"pro": "PS5 Pro", "standard": "PS5 (con lettore)", "digital": "PS5 Digital"}
 
 
-def send_telegram(text: str) -> None:
-    token = os.environ.get("TELEGRAM_BOT_TOKEN")
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
+def send_telegram(text: str) -> bool:
+    """Invia un messaggio. Restituisce True se Telegram l'ha accettato."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     if os.environ.get("DRY_RUN") or not token or not chat_id:
         print("[notifica non inviata]\n" + text + "\n")
-        return
+        return False
     body = urllib.parse.urlencode(
         {"chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "false"}
     ).encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=body)
     try:
         urllib.request.urlopen(req, timeout=20).read()
+        return True
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", errors="replace")[:300]
+        print(f"Errore invio Telegram: HTTP {e.code} {detail}", file=sys.stderr)
     except Exception as e:  # noqa: BLE001
         print(f"Errore invio Telegram: {e}", file=sys.stderr)
+    return False
+
+
+TELEGRAM_HINTS = {
+    401: "il token è sbagliato: ricopialo da @BotFather nel secret TELEGRAM_BOT_TOKEN.",
+    404: "il token è sbagliato o incompleto: ricopialo da @BotFather nel secret TELEGRAM_BOT_TOKEN.",
+    400: "il chat id è sbagliato, oppure non hai mai premuto Avvia nella chat del bot.",
+    403: "hai bloccato il bot su Telegram: aprilo e premi Riavvia.",
+}
+
+
+def test_notification() -> bool:
+    """Manda un messaggio di prova e spiega cosa non va se fallisce."""
+    print("=== Notifica di prova ===")
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    missing = [n for n, v in (("TELEGRAM_BOT_TOKEN", token), ("TELEGRAM_CHAT_ID", chat_id)) if not v]
+    if missing:
+        print(f"❌ Secret mancanti: {', '.join(missing)}.")
+        print("   Aggiungili in Settings → Secrets and variables → Actions (i nomi devono essere identici).")
+        return False
+    body = urllib.parse.urlencode(
+        {"chat_id": chat_id, "text": "✅ Test riuscito! Il monitor PS5 è collegato: qui riceverai gli avvisi di restock."}
+    ).encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=body)
+    try:
+        urllib.request.urlopen(req, timeout=20).read()
+    except urllib.error.HTTPError as e:
+        print(f"❌ Telegram ha rifiutato il messaggio (errore {e.code}): {TELEGRAM_HINTS.get(e.code, 'errore sconosciuto.')}")
+        return False
+    except Exception as e:  # noqa: BLE001
+        print(f"❌ Impossibile contattare Telegram: {e}")
+        return False
+    print("✅ Messaggio di prova inviato: controlla Telegram.")
+    return True
 
 
 def esc(s: str) -> str:
@@ -419,10 +460,18 @@ def main() -> int:
     if cfg is None:
         print("config.json mancante o non valido", file=sys.stderr)
         return 1
+    test_ok = True
+    if os.environ.get("TEST_NOTIFICA", "").lower() == "true":
+        test_ok = test_notification()
+        print()
+
     state = load_json(STATE_PATH, {})
     old_state_text = json.dumps(state, sort_keys=True)
     alerted: dict = state.setdefault("in_stock", {})
-    failures: dict = state.setdefault("failures", {})
+    # Dimentica gli errori di fonti tolte dalla configurazione.
+    configured = {s["url"] for s in cfg["fonti"]}
+    failures: dict = {u: n for u, n in state.get("failures", {}).items() if u in configured}
+    state["failures"] = failures
 
     current: dict[str, dict] = {}
     checked_sources = set()
@@ -479,11 +528,10 @@ def main() -> int:
     if not last_beat or (now - datetime.fromisoformat(last_beat)).days >= HEARTBEAT_DAYS:
         state["heartbeat"] = now.isoformat(timespec="seconds")
 
-    if os.environ.get("DRY_RUN"):
-        return 0
-    if json.dumps(state, sort_keys=True) != old_state_text:
+    if not os.environ.get("DRY_RUN") and json.dumps(state, sort_keys=True) != old_state_text:
         STATE_PATH.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return 0
+    # Se la prova è fallita l'esecuzione diventa rossa, così si vede subito.
+    return 0 if test_ok else 1
 
 
 if __name__ == "__main__":
