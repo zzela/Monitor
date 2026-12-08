@@ -4,7 +4,12 @@ on:
   schedule:
     # Ogni 5 minuti (è il minimo di GitHub; nelle ore di punta può ritardare).
     - cron: "*/5 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      test_notifica:
+        description: "Invia una notifica di prova su Telegram"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,6 +33,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST_NOTIFICA: ${{ inputs.test_notifica }}
         run: python monitor.py
 
       - name: Salva lo stato se è cambiato
