@@ -1,9 +1,14 @@
 name: Monitor restock PS5
 
+# Come funziona: ogni esecuzione resta accesa quasi 6 ore (il massimo di GitHub)
+# e controlla i negozi ogni ~3 minuti. Prima di chiudersi avvia da sola
+# l'esecuzione successiva, così la catena non si ferma mai.
+# La pianificazione oraria serve solo da riserva: se la catena si interrompe,
+# la prima esecuzione pianificata la fa ripartire.
+
 on:
   schedule:
-    # Ogni 5 minuti (è il minimo di GitHub; nelle ore di punta può ritardare).
-    - cron: "*/5 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       test_notifica:
@@ -13,15 +18,24 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
+# Una sola esecuzione alla volta. Quelle automatiche (catena e riserva oraria)
+# aspettano in coda; se lanci tu "Run workflow" a mano, quella in corso viene
+# fermata e la tua parte subito.
 concurrency:
   group: ps5-monitor
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' && github.triggering_actor != 'github-actions[bot]' }}
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 355
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      DURATA_SECONDI: 20400   # 5 ore e 40 minuti
+      PAUSA_SECONDI: 180      # pausa tra un controllo e l'altro
     steps:
       - uses: actions/checkout@v4
 
@@ -29,20 +43,35 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Controlla i negozi
+      - name: Notifica di prova
+        if: ${{ inputs.test_notifica }}
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TEST_NOTIFICA: ${{ inputs.test_notifica }}
+          TEST_NOTIFICA: "true"
+          DRY_RUN: "1"
         run: python monitor.py
 
-      - name: Salva lo stato se è cambiato
+      - name: Controlla i negozi (in ciclo)
         run: |
-          if [[ -n "$(git status --porcelain state.json)" ]]; then
-            git config user.name "ps5-monitor"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add state.json
-            git commit -m "Aggiorna stato monitor [skip ci]"
-            git pull --rebase --autostash || true
-            git push
-          fi
+          git config user.name "ps5-monitor"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          fine=$((SECONDS + DURATA_SECONDI))
+          giro=0
+          while [ "$SECONDS" -lt "$fine" ]; do
+            giro=$((giro + 1))
+            echo "::group::Controllo n. $giro ($(date -u +%H:%M) UTC)"
+            python monitor.py || echo "Controllo fallito, riprovo al prossimo giro"
+            if [[ -n "$(git status --porcelain state.json)" ]]; then
+              git add state.json
+              git commit -q -m "Aggiorna stato monitor [skip ci]"
+              git pull -q --rebase --autostash || true
+              git push -q || echo "Push non riuscito, riprovo al prossimo giro"
+            fi
+            echo "::endgroup::"
+            sleep "$PAUSA_SECONDI"
+          done
+
+      - name: Avvia l'esecuzione successiva
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run monitor.yml --ref main --repo "$GITHUB_REPOSITORY"
