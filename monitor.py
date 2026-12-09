@@ -374,34 +374,64 @@ def evaluate(offer: Offer, cfg: dict) -> dict | None:
 MODEL_NAMES = {"pro": "PS5 Pro", "standard": "PS5 (con lettore)", "digital": "PS5 Digital"}
 
 
-def send_telegram(text: str) -> bool:
-    """Invia un messaggio. Restituisce True se Telegram l'ha accettato."""
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if os.environ.get("DRY_RUN") or not token or not chat_id:
-        print("[notifica non inviata]\n" + text + "\n")
-        return False
-    body = urllib.parse.urlencode(
-        {"chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "false"}
-    ).encode()
-    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=body)
-    try:
-        urllib.request.urlopen(req, timeout=20).read()
-        return True
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", errors="replace")[:300]
-        print(f"Errore invio Telegram: HTTP {e.code} {detail}", file=sys.stderr)
-    except Exception as e:  # noqa: BLE001
-        print(f"Errore invio Telegram: {e}", file=sys.stderr)
-    return False
-
-
 TELEGRAM_HINTS = {
     401: "il token è sbagliato: ricopialo da @BotFather nel secret TELEGRAM_BOT_TOKEN.",
     404: "il token è sbagliato o incompleto: ricopialo da @BotFather nel secret TELEGRAM_BOT_TOKEN.",
     400: "il chat id è sbagliato, oppure non hai mai premuto Avvia nella chat del bot.",
     403: "hai bloccato il bot su Telegram: aprilo e premi Riavvia.",
 }
+
+
+def telegram_send(token: str, chat_id: str, text: str, html: bool = True) -> tuple[str, str]:
+    """Invia un messaggio a Telegram, con nuovi tentativi se serve.
+
+    Restituisce (esito, dettaglio). Esiti possibili:
+      "ok"        -> Telegram ha confermato l'invio
+      "forse"     -> richiesta arrivata ma risposta lenta: quasi certamente
+                     consegnato, NON lo rimandiamo per evitare doppioni
+      "rifiutato" -> Telegram ha risposto con un errore (token/chat id sbagliati...)
+      "errore"    -> impossibile raggiungere Telegram dopo vari tentativi
+    """
+    params = {"chat_id": chat_id, "text": text, "disable_web_page_preview": "false"}
+    if html:
+        params["parse_mode"] = "HTML"
+    body = urllib.parse.urlencode(params).encode()
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    last_error = ""
+    for attempt in range(1, 4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=body), timeout=45) as r:
+                r.read()
+            return "ok", ""
+        except urllib.error.HTTPError as e:
+            if e.code == 429 or e.code >= 500:  # troppe richieste / Telegram in difficoltà
+                last_error = f"HTTP {e.code}"
+            else:
+                return "rifiutato", f"errore {e.code}: {TELEGRAM_HINTS.get(e.code, 'errore sconosciuto.')}"
+        except urllib.error.URLError as e:
+            # Connessione non riuscita: il messaggio non è partito, si può riprovare.
+            last_error = str(e.reason)
+        except (TimeoutError, OSError) as e:
+            # La richiesta è arrivata ma la risposta tarda: Telegram di solito
+            # consegna lo stesso. Riprovare creerebbe un messaggio doppio.
+            return "forse", f"risposta di Telegram troppo lenta ({e})"
+        time.sleep(5 * attempt)
+    return "errore", last_error
+
+
+def send_telegram(text: str) -> bool:
+    """Invia una notifica. Restituisce True se è (quasi certamente) partita."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if os.environ.get("DRY_RUN") or not token or not chat_id:
+        print("[notifica non inviata]\n" + text + "\n")
+        return False
+    esito, dettaglio = telegram_send(token, chat_id, text)
+    if esito == "forse":
+        print(f"Avviso Telegram: {dettaglio}; il messaggio quasi certamente è arrivato.", file=sys.stderr)
+    elif esito != "ok":
+        print(f"Errore invio Telegram ({esito}): {dettaglio}", file=sys.stderr)
+    return esito in ("ok", "forse")
 
 
 def test_notification() -> bool:
@@ -414,20 +444,22 @@ def test_notification() -> bool:
         print(f"❌ Secret mancanti: {', '.join(missing)}.")
         print("   Aggiungili in Settings → Secrets and variables → Actions (i nomi devono essere identici).")
         return False
-    body = urllib.parse.urlencode(
-        {"chat_id": chat_id, "text": "✅ Test riuscito! Il monitor PS5 è collegato: qui riceverai gli avvisi di restock."}
-    ).encode()
-    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=body)
-    try:
-        urllib.request.urlopen(req, timeout=20).read()
-    except urllib.error.HTTPError as e:
-        print(f"❌ Telegram ha rifiutato il messaggio (errore {e.code}): {TELEGRAM_HINTS.get(e.code, 'errore sconosciuto.')}")
-        return False
-    except Exception as e:  # noqa: BLE001
-        print(f"❌ Impossibile contattare Telegram: {e}")
-        return False
-    print("✅ Messaggio di prova inviato: controlla Telegram.")
-    return True
+    esito, dettaglio = telegram_send(
+        token, chat_id,
+        "✅ Test riuscito! Il monitor PS5 è collegato: qui riceverai gli avvisi di restock.",
+        html=False,
+    )
+    if esito == "ok":
+        print("✅ Messaggio di prova inviato: controlla Telegram.")
+        return True
+    if esito == "forse":
+        print(f"✅ Messaggio di prova inviato ({dettaglio}). Se su Telegram ti è arrivato, è tutto a posto.")
+        return True
+    if esito == "rifiutato":
+        print(f"❌ Telegram ha rifiutato il messaggio ({dettaglio})")
+    else:
+        print(f"❌ Impossibile contattare Telegram dopo 3 tentativi: {dettaglio}")
+    return False
 
 
 def esc(s: str) -> str:
