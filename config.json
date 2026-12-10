@@ -12,39 +12,14 @@
   "includi_marketplace": false,
   "fonti": [
     {
-      "tipo": "playstation",
-      "nome": "PlayStation Store",
-      "url": "https://www.playstation.com/it-it/ps5/1-tb-disc/",
-      "modello": "standard"
-    },
-    {
-      "tipo": "playstation",
-      "nome": "PlayStation Store",
-      "url": "https://www.playstation.com/it-it/ps5/1-tb-disc/product/two-dualsense-wireless-controllers-bundle/",
-      "modello": "standard"
-    },
-    {
-      "tipo": "playstation",
-      "nome": "PlayStation Store",
-      "url": "https://www.playstation.com/it-it/ps5/1-tb-disc/product/ea-sports-fc-26-bundle/",
-      "modello": "standard"
-    },
-    {
-      "tipo": "playstation",
-      "nome": "PlayStation Store",
-      "url": "https://www.playstation.com/it-it/ps5/1-tb-disc/product/fortnite-flowering-chaos-bundle/",
-      "modello": "standard"
-    },
-    {
-      "tipo": "playstation",
-      "nome": "PlayStation Store",
-      "url": "https://www.playstation.com/it-it/ps5/ps5-pro/buy-now/",
-      "modello": "pro"
+      "tipo": "playstation_catalogo",
+      "nome": "Catalogo PlayStation Store",
+      "url": "https://www.playstation.com/it-it/consoles/ps5/shop-all/"
     },
     {
       "tipo": "unieuro",
       "nome": "Unieuro",
-      "url": "https://www.unieuro.it/online/products?q=playstation%205%20console"
+      "url": "https://www.unieuro.it/online/Console/Playstation-5/Console-Playstation-5"
     },
     {
       "tipo": "euronics",

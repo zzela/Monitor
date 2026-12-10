@@ -14,16 +14,16 @@ I bundle (console + giochi o 2 controller) vengono segnalati fino a listino + 10
 
 | Negozio | Stato |
 |---|---|
-| **PlayStation Store** (Sony, ex PlayStation Direct) | ✅ PS5 1TB, 3 bundle, PS5 Pro (la Digital non è in vendita sul negozio Sony Italia) |
-| **Unieuro** | ✅ ricerca "playstation 5 console" |
-| **MediaWorld** | ✅ categoria "PS5 Console" (prime 2 pagine) |
+| **PlayStation Store** (Sony) | ✅ catalogo "Bundle e console PS5" più i bundle elencati nelle pagine prodotto (oggi 24 prodotti: PS5, Digital, Pro, bundle con giochi o 2 DualSense, edizioni limitate); i prodotti nuovi vengono aggiunti da soli |
+| **Unieuro** | ✅ categoria "Console Playstation 5" |
+| MediaWorld | ❌ blocca le richieste dai server di GitHub (errore 403); da una connessione di casa funziona |
 | **Euronics** | ✅ categoria "Console PS5" |
 | Amazon.it | ❌ risponde con un CAPTCHA alle richieste automatiche: usa gli avvisi di [Keepa](https://keepa.com) |
 | GameLife (ex GameStop Italia) | ❌ protetto da Cloudflare, blocca le richieste automatiche |
 
 Sul negozio Sony la disponibilità si legge dal pulsante d'acquisto (prezzo = acquistabile, "Non disponibile per l'acquisto" = esaurita), perché il dato "InStock" della pagina è inaffidabile: risulta disponibile anche quando non lo è.
 
-Le offerte dei **venditori marketplace** (terzi) vengono ignorate, perché oggi vendono le PS5 a 1.000–2.000 €. Se vuoi vederle lo stesso, imposta `"includi_marketplace": true`.
+Le offerte dei **venditori marketplace** (terzi) vengono ignorate, perché oggi vendono le PS5 a prezzi da bagarino. Se vuoi vederle lo stesso, imposta `"includi_marketplace": true`.
 
 ## Setup (circa 10 minuti)
 

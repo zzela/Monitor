@@ -57,6 +57,11 @@ class Offer:
 
 
 def fetch(url: str, timeout: int = 25) -> str:
+    return fetch_final(url, timeout)[0]
+
+
+def fetch_final(url: str, timeout: int = 25) -> tuple[str, str]:
+    """Scarica una pagina e restituisce (contenuto, URL finale dopo i redirect)."""
     req = urllib.request.Request(
         url,
         headers={
@@ -70,7 +75,7 @@ def fetch(url: str, timeout: int = 25) -> str:
         data = resp.read()
         if resp.headers.get("Content-Encoding") == "gzip":
             data = gzip.decompress(data)
-        return data.decode("utf-8", errors="replace")
+        return data.decode("utf-8", errors="replace"), resp.geturl()
 
 
 # --------------------------------------------------------------------------
@@ -258,6 +263,25 @@ def parse_product_page(html: str, base: str, source: dict) -> list[Offer]:
     return offers
 
 
+PS_REDIRECT = "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id={pid}"
+# Link a pagine prodotto PS5 trovati dentro le pagine Sony. Servono perché il
+# catalogo generale non elenca tutto (es. Digital + 2 DualSense compare solo
+# nella pagina della Digital).
+PS_LINKS: set[str] = set()
+
+
+def playstation_catalog(url: str) -> list[dict]:
+    """Legge il catalogo "Bundle e console PS5" e restituisce una fonte per prodotto."""
+    html = fetch(url)
+    ids: list[str] = []
+    for m in re.finditer(r"pdp-redirect/\?locale=it-it(?:&amp;|&|\\u0026)id=(PSD\d+-[A-Z0-9_]+-[A-Z0-9]+)", html):
+        if m.group(1) not in ids:
+            ids.append(m.group(1))
+    if not ids:
+        raise ValueError("nessun prodotto nel catalogo (pagina cambiata?)")
+    return [{"tipo": "playstation", "nome": "PlayStation Store", "url": PS_REDIRECT.format(pid=pid)} for pid in ids]
+
+
 def parse_playstation(html: str, base: str, source: dict) -> list[Offer]:
     """Negozio ufficiale Sony (playstation.com, ex PlayStation Direct).
 
@@ -283,6 +307,9 @@ def parse_playstation(html: str, base: str, source: dict) -> list[Offer]:
     if not title:
         h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
         title = re.sub(r"<[^>]+>", "", h1.group(1)).strip() if h1 else source.get("nome", "PlayStation")
+
+    for path in re.findall(r"(/it-it/ps5/[a-z0-9-]+/product/[A-Za-z0-9_-]+/)", html):
+        PS_LINKS.add("https://www.playstation.com" + path)
 
     price_match = re.search(r"€\s*([\d.]+,\d{2})", cta)
     # Due segnali devono concordare: il pulsante mostra il prezzo E la pagina
@@ -326,7 +353,7 @@ ACCESSORY_PATTERN = re.compile(
 )
 CONSOLE_PATTERN = re.compile(r"playstation\W*5|\bps5\b", re.I)
 BUNDLE_PATTERN = re.compile(
-    r"\+|\bbundle\b|\b2\s*(controller|dualsense)|fortnite|call of duty|ea sports|\bgioco\b", re.I
+    r"\+|\bbundle\b|\bpacchetto\b|\b2\s*(controller|dualsense)|fortnite|call of duty|ea sports|\bgioco\b", re.I
 )
 
 
@@ -495,8 +522,11 @@ CONFIRM_DELAY = 20  # secondi tra il primo "disponibile" e il controllo di confe
 
 
 def load_offers(source: dict) -> list[Offer]:
-    html = fetch(source["url"])
+    html, final_url = fetch_final(source["url"])
     kind = source["tipo"]
+    if kind == "playstation":
+        source["pagina"] = final_url  # indirizzo vero del prodotto (dopo il redirect)
+        return parse_playstation(html, final_url, source)
     if kind in SOURCE_PARSERS:
         return SOURCE_PARSERS[kind](html, source["url"], source)
     return PARSERS[kind](html, source["url"])
@@ -549,11 +579,22 @@ def main() -> int:
     current: dict[str, dict] = {}
     checked_sources = set()
 
-    for source in cfg["fonti"]:
+    sources = list(cfg["fonti"])
+    known_urls = {src["url"] for src in sources}
+    ps_seen: set[str] = set()  # pagine Sony già controllate in questo giro
+    for source in sources:  # la lista può allungarsi durante il giro (bundle scoperti)
         url = source["url"]
         kind = source["tipo"]
+        if kind == "playstation" and url in ps_seen:
+            continue
         try:
-            offers = load_offers(source)
+            if kind == "playstation_catalogo":
+                products = [p for p in playstation_catalog(url) if p["url"] not in known_urls]
+                known_urls.update(p["url"] for p in products)
+                sources.extend(products)
+                offers = []
+            else:
+                offers = load_offers(source)
         except Exception as e:  # noqa: BLE001
             n = failures.get(url, 0) + 1
             failures[url] = n
@@ -569,8 +610,16 @@ def main() -> int:
             send_telegram(f"✅ <b>{esc(source.get('nome', kind))}</b> di nuovo raggiungibile.")
         failures.pop(url, None)
         checked_sources.add(url)
+        if kind == "playstation":
+            ps_seen.add(source.get("pagina", url))
+            for link in sorted(PS_LINKS - ps_seen - known_urls):
+                known_urls.add(link)
+                sources.append({"tipo": "playstation", "nome": "PlayStation Store", "url": link})
 
         consoles = [o for o in offers if classify(o)]
+        if kind == "playstation_catalogo":
+            print(f"✓ Catalogo PlayStation Store: {len(products)} prodotti da controllare")
+            continue
         print(f"✓ {source.get('nome', kind)}: {len(offers)} prodotti, {len(consoles)} console")
         for o in consoles:
             info = evaluate(o, cfg)
