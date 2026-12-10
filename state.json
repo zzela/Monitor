@@ -1,5 +1,7 @@
 {
   "in_stock": {},
-  "failures": {},
+  "failures": {
+    "https://www.playstation.com/it-it/ps5/1-tb-disc/": 1
+  },
   "heartbeat": "2026-12-08T22:52:46+00:00"
 }
