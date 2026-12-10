@@ -1,5 +1,7 @@
 {
   "in_stock": {},
-  "failures": {},
+  "failures": {
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01834_87-PS5DIGITALCQQI7E": 1
+  },
   "heartbeat": "2026-12-08T22:52:46+00:00"
 }
