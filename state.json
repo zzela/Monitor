@@ -1,5 +1,13 @@
 {
-  "in_stock": {},
+  "in_stock": {
+    "https://www.playstation.com/it-it/ps5/playstation-digital-edition-console-model-group-slim/product/playstation-5-digital-edition-two-dualsense-wireless-controllers-bundle/": {
+      "title": "PlayStation®5 edizione digitale - Bundle con due Controller wireless DualSense™ (gruppo modello - slim)*",
+      "price": 559.99,
+      "shop": "PlayStation Store",
+      "source": "https://www.playstation.com/it-it/ps5/playstation-digital-edition-console-model-group-slim/product/playstation-5-digital-edition-two-dualsense-wireless-controllers-bundle/",
+      "since": "2026-12-10T16:43:26+00:00"
+    }
+  },
   "failures": {},
   "heartbeat": "2026-12-08T22:52:46+00:00"
 }
