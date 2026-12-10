@@ -1,7 +1,5 @@
 {
   "in_stock": {},
-  "failures": {
-    "https://www.playstation.com/it-it/ps5/ghost-of-yotei-limited-edition-bundle-black/product/playstation-5-console-playstation-plus-premium-24-month-subscription-bundle/": 1
-  },
+  "failures": {},
   "heartbeat": "2026-12-08T22:52:46+00:00"
 }
