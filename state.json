@@ -1,11 +1,18 @@
 {
   "in_stock": {
-    "https://www.playstation.com/it-it/ps5/playstation-digital-edition-console-model-group-slim/product/PSD001-PSDE01834_87-PS5DIGITAL3PVB7E/": {
-      "title": "Console PlayStation®5 edizione digitale (gruppo modello - slim)*",
-      "price": 499.99,
+    "https://www.playstation.com/it-it/ps5/playstation-digital-edition-console-model-group-slim/product/30th-anniversary-limited-edition-bundle/": {
+      "title": "Console PlayStation®5 edizione digitale - Pacchetto 30 anniversario in edizione limitata (gruppo modello - slim)*",
+      "price": 549.99,
       "shop": "PlayStation Store",
-      "source": "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01834_87-PS5DIGITAL3PVB7E",
-      "since": "2026-12-10T16:27:52+00:00"
+      "source": "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01834_87-PS5DIGITAL2B3XVE",
+      "since": "2026-12-10T16:31:45+00:00"
+    },
+    "https://www.playstation.com/it-it/ps5/ghost-of-yotei-limited-edition-bundle-black/product/call-of-duty-black-ops-6-bundle/": {
+      "title": "Console PlayStation®5 - Call of Duty®: Black Ops 6 Bundle (gruppo modello - slim)*",
+      "price": 549.99,
+      "shop": "PlayStation Store",
+      "source": "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01835_51-PS5COD6BASNQZJTE",
+      "since": "2026-12-10T16:33:02+00:00"
     }
   },
   "failures": {},
