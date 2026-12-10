@@ -1,5 +1,12 @@
 {
-  "in_stock": {},
+  "in_stock": {
+    "https://www.playstation.com/it-it/ps5/1-tb-disc/": {
+      "title": "Console PlayStation®5 - 1TB",
+      "price": 649.99,
+      "shop": "PlayStation Store",
+      "source": "https://www.playstation.com/it-it/ps5/1-tb-disc/"
+    }
+  },
   "failures": {},
   "heartbeat": "2026-12-08T22:52:46+00:00"
 }
