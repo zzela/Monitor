@@ -1,5 +1,28 @@
 {
   "in_stock": {},
-  "failures": {},
+  "failures": {
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01835_51-PS5GOYGOLDYZWIJE": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01834_87-PS5DIGITAL2B3XVE": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01929_59-PS5CONSOLEKOMN4E": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01929_59-PS5CONSOLETBMPGE": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01916_79-PS5DIGITALNKV6OE": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01916_79-PS5DIGITALKBNIIE": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01929_59-PS5CONSOLEHB2OYE": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01929_59-PS5CONSOLETAPQ3E": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01835_51-PS5ASTROBO5LQOTE": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01835_51-PS5CONSOLEXQCDWE": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01835_51-PS5COD6BASNQZJTE": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01835_51-PS5FORTNIT3TFSFE": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01916_79-PS5DIGITALKKBAEE": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01834_87-PS5DIGITAL45YE5E": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01834_87-PS5DIGITAL45KHKE": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01834_87-PS5DIGITALCQQI7E": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01834_87-PS5DIGITAL3PVB7E": 1,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01835_51-PS5CONSOLEDECL5E": 1,
+    "https://www.playstation.com/it-it/ps5/digital-edition-825-gb/product/digital-edition-825-gb-two-dualsense-bundle/": 1,
+    "https://www.playstation.com/it-it/ps5/digital-edition-825-gb/product/ea-sports-fc-26-bundle/": 1,
+    "https://www.playstation.com/it-it/ps5/digital-edition-825-gb/product/fortnite-flowering-chaos-bundle/": 1,
+    "https://www.playstation.com/it-it/ps5/playstation-5-pro-console/product/PSD001-PSDE01847_03-PS5PROBASEKUEUNE/": 1
+  },
   "heartbeat": "2026-12-08T22:52:46+00:00"
 }
