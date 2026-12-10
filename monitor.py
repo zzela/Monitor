@@ -285,7 +285,11 @@ def parse_playstation(html: str, base: str, source: dict) -> list[Offer]:
         title = re.sub(r"<[^>]+>", "", h1.group(1)).strip() if h1 else source.get("nome", "PlayStation")
 
     price_match = re.search(r"€\s*([\d.]+,\d{2})", cta)
-    available = bool(price_match) and "non disponibile" not in cta.lower()
+    # Due segnali devono concordare: il pulsante mostra il prezzo E la pagina
+    # non contiene l'avviso "Scorte attualmente esaurite".
+    sold_out_banner = "Scorte attualmente esaurite" in html
+    available = bool(price_match) and "non disponibile" not in cta.lower() and not sold_out_banner
+    print(f"      [PlayStation] pulsante={cta!r} avviso_esaurito={sold_out_banner}")
     price = float(price_match.group(1).replace(".", "").replace(",", ".")) if price_match else None
     return [
         Offer(
@@ -487,6 +491,43 @@ def load_json(path: Path, default):
         return default
 
 
+CONFIRM_DELAY = 20  # secondi tra il primo "disponibile" e il controllo di conferma
+
+
+def load_offers(source: dict) -> list[Offer]:
+    html = fetch(source["url"])
+    kind = source["tipo"]
+    if kind in SOURCE_PARSERS:
+        return SOURCE_PARSERS[kind](html, source["url"], source)
+    return PARSERS[kind](html, source["url"])
+
+
+def confirm(source: dict, offer_url: str, cfg: dict) -> tuple[Offer, dict] | None:
+    """Ricontrolla la fonte dopo qualche secondo: avvisa solo se è ancora disponibile."""
+    time.sleep(CONFIRM_DELAY)
+    try:
+        offers = load_offers(source)
+    except Exception as e:  # noqa: BLE001
+        print(f"      conferma non riuscita ({e}): niente avviso per ora")
+        return None
+    for o in offers:
+        if o.url == offer_url:
+            info = evaluate(o, cfg)
+            if info:
+                return o, info
+    print("      non confermato al secondo controllo: niente avviso")
+    return None
+
+
+def minutes_since(iso: str | None) -> int | None:
+    if not iso:
+        return None
+    try:
+        return int((datetime.now(timezone.utc) - datetime.fromisoformat(iso)).total_seconds() // 60)
+    except ValueError:
+        return None
+
+
 def main() -> int:
     cfg = load_json(CONFIG_PATH, None)
     if cfg is None:
@@ -512,11 +553,7 @@ def main() -> int:
         url = source["url"]
         kind = source["tipo"]
         try:
-            html = fetch(url)
-            if kind in SOURCE_PARSERS:
-                offers = SOURCE_PARSERS[kind](html, url, source)
-            else:
-                offers = PARSERS[kind](html, url)
+            offers = load_offers(source)
         except Exception as e:  # noqa: BLE001
             n = failures.get(url, 0) + 1
             failures[url] = n
@@ -541,10 +578,21 @@ def main() -> int:
             seller = f" [{o.seller}]" if o.seller else ""
             price = f"{o.price:.2f}€" if o.price is not None else "?"
             print(f"    {status:22} {price:>10}  {o.title[:70]}{seller}")
-            if info:
-                current[o.url] = {"title": o.title, "price": o.price, "shop": o.shop, "source": url}
-                if o.url not in alerted:
-                    send_telegram(format_alert(o, info))
+            if not info:
+                continue
+            if o.url in alerted:
+                current[o.url] = alerted[o.url]  # già segnalata: mantieni l'orario d'inizio
+                continue
+            confirmed = confirm(source, o.url, cfg)
+            if confirmed is None:
+                continue
+            o, info = confirmed
+            print("      ✔ confermato al secondo controllo: invio l'avviso")
+            send_telegram(format_alert(o, info))
+            current[o.url] = {
+                "title": o.title, "price": o.price, "shop": o.shop, "source": url,
+                "since": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            }
 
         time.sleep(1.5)  # non martellare i siti
 
@@ -552,6 +600,16 @@ def main() -> int:
     # arriva una nuova notifica. Restano solo quelle di fonti che oggi non hanno
     # risposto (non sappiamo se siano ancora disponibili).
     still = {u: v for u, v in alerted.items() if v.get("source") not in checked_sources}
+    for u, v in alerted.items():
+        if v.get("source") in checked_sources and u not in current:
+            mins = minutes_since(v.get("since"))
+            if mins is None:
+                durata = ""
+            elif mins < 1:
+                durata = " dopo meno di un minuto"
+            else:
+                durata = f" dopo circa {mins} minut{'o' if mins == 1 else 'i'}"
+            send_telegram(f"🔴 <b>Di nuovo esaurita</b>{durata}: {esc(v.get('title', ''))} su {esc(v.get('shop', ''))}.")
     still.update(current)
     state["in_stock"] = still
 
