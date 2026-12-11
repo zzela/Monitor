@@ -1,7 +1,8 @@
 {
   "in_stock": {},
   "failures": {
-    "https://www.unieuro.it/online/Console/Playstation-5/Console-Playstation-5": 5
+    "https://www.unieuro.it/online/Console/Playstation-5/Console-Playstation-5": 6,
+    "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01929_59-PS5CONSOLETBMPGE": 1
   },
   "heartbeat": "2026-12-08T22:52:46+00:00"
 }
