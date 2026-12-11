@@ -1,11 +1,11 @@
 {
   "in_stock": {
-    "https://www.playstation.com/it-it/ps5/playstation-digital-edition-console-model-group-slim/product/fortnite-cobalt-star-bundle/": {
-      "title": "Console PlayStation®5 edizione digitale - Cobalt Star di Fortnite® Bundle (gruppo modello - slim)*",
-      "price": 449.99,
+    "https://www.playstation.com/it-it/ps5/ghost-of-yotei-limited-edition-bundle-black/product/astro-bot-bundle/": {
+      "title": "Console PlayStation®5 - ASTRO BOT Bundle (gruppo modello - slim)*",
+      "price": 499.99,
       "shop": "PlayStation Store",
-      "source": "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01834_87-PS5DIGITALCQQI7E",
-      "since": "2026-12-11T08:10:09+00:00"
+      "source": "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01835_51-PS5ASTROBO5LQOTE",
+      "since": "2026-12-11T08:14:38+00:00"
     }
   },
   "failures": {},
