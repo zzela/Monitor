@@ -1,13 +1,5 @@
 {
-  "in_stock": {
-    "https://www.playstation.com/it-it/ps5/ghost-of-yotei-limited-edition-bundle-black/product/astro-bot-bundle/": {
-      "title": "Console PlayStation®5 - ASTRO BOT Bundle (gruppo modello - slim)*",
-      "price": 499.99,
-      "shop": "PlayStation Store",
-      "source": "https://www.playstation.com/api/pdp-redirect/?locale=it-it&id=PSD001-PSDE01835_51-PS5ASTROBO5LQOTE",
-      "since": "2026-12-11T08:14:38+00:00"
-    }
-  },
+  "in_stock": {},
   "failures": {},
   "heartbeat": "2026-12-08T22:52:46+00:00"
 }
