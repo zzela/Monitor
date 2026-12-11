@@ -35,7 +35,7 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       DURATA_SECONDI: 20400   # 5 ore e 40 minuti
-      PAUSA_SECONDI: 180      # pausa tra un controllo e l'altro
+      PAUSA_SECONDI: 60      # pausa tra un controllo e l'altro
     steps:
       - uses: actions/checkout@v4
 
